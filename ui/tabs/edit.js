@@ -58,7 +58,7 @@ export function tabField (t) {
   input.value = ui.tabEdit.draft
   input.spellcheck = false
   if (ui.tabEdit.kind === 'pin') input.maxLength = 2
-  if (ui.tabEdit.kind === 'address') pasteOnOneLine(input)
+  if (ui.tabEdit.kind === 'address') { pasteOnOneLine(input); copyWhole(input, t) }
   input.addEventListener('keydown', e => {
     if (e.key === 'Enter') finishTabEdit(true)
     else if (e.key === 'Escape') finishTabEdit(false)
@@ -71,6 +71,19 @@ export function tabField (t) {
   input.addEventListener('input', () => { ui.tabEdit && (ui.tabEdit.draft = input.value) })
   input.addEventListener('blur', () => setTimeout(() => ui.tabEdit?.id === t.id && finishTabEdit(ui.tabEdit.kind !== 'address'), 0))
   return input
+}
+
+// The field shows the address shortened; copied whole and untouched, it gives the full address, as Chrome's does.
+function copyWhole (input, t) {
+  for (const type of ['copy', 'cut']) {
+    input.addEventListener(type, e => {
+      const whole = input.selectionStart === 0 && input.selectionEnd === input.value.length
+      if (!t.url || !whole || input.value !== ui.tabEdit?.from) return
+      e.preventDefault()
+      e.clipboardData.setData('text/plain', t.url)
+      if (type === 'cut') document.execCommand('delete')
+    })
+  }
 }
 
 // The tabs a tab can split with, most recently looked at first.

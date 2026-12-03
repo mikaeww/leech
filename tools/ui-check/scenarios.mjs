@@ -279,6 +279,9 @@ async function tabAddress ({ c, base, shot }) {
   await click(c, rowOf('Wikipedia'))
   await sleep(300)
   assert.equal(await c.js('return document.activeElement?.className'), 'tab-field', 'a click on the tab on screen opens its address')
+  const [shown, copied, url] = await c.js(`const { current } = await import('./state.js'); const f = document.activeElement; const data = new DataTransfer()
+    f.dispatchEvent(new ClipboardEvent('copy', { clipboardData: data, cancelable: true })); return [f.value, data.getData('text/plain'), current().url]`)
+  assert.ok(!shown.startsWith('http') && copied === url, `the field shows ${shown} and copies the full address, ${copied}`)
   await c.send('Input.insertText', { text: 'typed' })
   await c.key('Enter', 'Enter', 13)
   // Loaded, not only asked for: in Electron a page that commits takes focus back from the field (known gap).
