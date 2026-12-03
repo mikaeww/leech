@@ -10,7 +10,7 @@ A row of tabs across the top or down the left, and the page. No toolbar, no star
 [Report an issue](https://github.com/mikaeww/leech/issues)
 
 > [!NOTE]
-> Leech is early. There is no release or package yet, you build Chromium yourself.
+> Leech is early. [Releases](https://github.com/mikaeww/leech/releases) are Linux x86-64 tarballs, tested on Arch with Hyprland.
 
 ## Features
 
@@ -35,8 +35,20 @@ A row of tabs across the top or down the left, and the page. No toolbar, no star
 
 ## Install
 
-**Arch / CachyOS:** tested on Hyprland. Build Chromium first (see [Building](#building)), then install the launcher,
-the desktop entry and the icon for your user:
+From a release, for your user (the launcher finds the browser beside itself, so any prefix works):
+
+```sh
+curl -LO https://github.com/mikaeww/leech/releases/download/v0.3.0/leech-0.3.0-linux-x86_64.tar.gz
+tar -xzf leech-0.3.0-linux-x86_64.tar.gz -C ~/.local --strip-components=1
+leech
+```
+
+Release builds carry no Google API keys: Safe Browsing lists, sync and network geolocation are missing, and
+Translate may not work. Google sites and sign-ins work. Widevine (DRM video) arrives through Chromium's component
+updater a minute after the first start and works from the next start on.
+
+From your own build: build Chromium first (see [Building](#building)), then install the launcher, the desktop
+entry and the icon for your user:
 
 ```sh
 install -Dm755 data/leech ~/.local/bin/leech
