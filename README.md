@@ -9,8 +9,10 @@ A row of tabs across the top or down the left, and the page. No toolbar, no star
 [Roadmap](docs/roadmap.md) · [Documents](docs/README.md) ·
 [Report an issue](https://github.com/mikaeww/leech/issues)
 
-> [!NOTE]
-> Leech is early. [Releases](https://github.com/mikaeww/leech/releases) are Linux x86-64 tarballs, tested on Arch with Hyprland.
+> [!WARNING]
+> Leech is in development and has bugs. If something breaks, please
+> [report it as an issue](https://github.com/mikaeww/leech/issues). [Releases](https://github.com/mikaeww/leech/releases)
+> are Linux x86-64 tarballs, tested on Arch with Hyprland.
 
 ## Features
 
