@@ -95,6 +95,11 @@ async function sleeping ({ c, base, chromium }) {
   await waitFor(c, `${byTitle('Ads')} return !t.web`, 'the idle tab to fall asleep (checked every 5 s)', 12)
   await sleep(1500)
   assert.equal(await c.js(`const { tabs } = await import('./state.js'); return !!tabs.find(t => t.url?.endsWith('?typed')).web`), true, 'the tab holding typed input stays awake')
+  // Woken before it is on screen: Chromium would load it only when it turns visible, and a tab that is visible
+  // already never turns so. The tab keeps its title; only the page's own document says it loaded again, and a
+  // script sent while the page is being replaced never answers.
+  await c.js(`${byTitle('Ads')} const { wake } = await import('./tabs/views.js'); wake(t)`)
+  await waitFor(c, `${byTitle('Ads')} const late = new Promise(resolve => setTimeout(resolve, 500)); return Promise.race([t.web.executeJavaScript('document.title'), late]).then(title => title === 'Ads')`, 'it to load as it wakes, not stay on the empty document a discard leaves')
   await c.js(`${byTitle('Ads')} const { select } = await import('./tabs/tabs.js'); select(t.id)`)
   await waitFor(c, onScreen('return t.ready && t.title === \'Ads\''), 'it to wake on the page it slept on')
   if (!chromium) return

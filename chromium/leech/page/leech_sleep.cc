@@ -7,7 +7,6 @@
 #include "chrome/browser/resource_coordinator/lifecycle_unit_state.mojom.h"
 #include "chrome/browser/resource_coordinator/tab_lifecycle_unit_external.h"
 #include "content/public/browser/navigation_controller.h"
-#include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/web_contents.h"
 
 bool LeechSleep(content::WebContents* contents) {
@@ -21,9 +20,10 @@ bool LeechSleep(content::WebContents* contents) {
 }
 
 void LeechWake(content::WebContents* contents) {
-  // Chromium reloads a discarded tab once it is active in a focused window; the UI asks when it shows the tab,
-  // focused or not. A tab whose page lives (or is loading for the first time) isn't discarded.
-  if (!contents->WasDiscarded() || contents->GetPrimaryMainFrame()->IsRenderFrameLive()) {
+  // Chromium reloads a discarded tab only when it turns visible; the UI asks when it shows the tab, visible
+  // already or not. Discarding in place (WebContentsDiscard) leaves the frame live on an empty document, so only
+  // the mark says a load is due; Chromium drops it once the reload starts.
+  if (!contents->WasDiscarded()) {
     return;
   }
   content::NavigationController& nav = contents->GetController();
