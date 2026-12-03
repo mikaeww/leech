@@ -1,7 +1,7 @@
 {
   "name": "leech",
   "productName": "Leech",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "A small, fast, quiet web browser for Linux \u2014 Search's frontend on Chromium",
   "license": "MIT",
   "main": "electron/main.js",
