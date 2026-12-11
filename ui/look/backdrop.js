@@ -1,5 +1,8 @@
 // The new tab's picture (and the first run's): a public-domain NASA photo, mostly black sky so the dots stay
-// sparse, ordered-dithered live in the theme's two greys, filling whatever `stage` it is given.
+// sparse, ordered-dithered live in the theme's two greys, filling whatever `stage` it is given. With a scene on
+// (ADR 0018) the new tab shows the scene's own picture instead.
+import { scenePicture } from '../paint/scenes/index.js'
+
 const PICTURES = [
   { file: 'earthrise.jpg', title: 'Earthrise', credit: 'NASA, Apollo 8' },
   { file: 'crescent-saturn.jpg', title: 'Crescent Saturn', credit: 'NASA/JPL-Caltech/Space Science Institute' },
@@ -46,9 +49,11 @@ export function createBackdrop (stage, only = null) {
   }
 
   function next () {
-    index = only ? PICTURES.findIndex(p => p.file === only) : (index + 1) % PICTURES.length
-    if (!only) try { localStorage.setItem('leech.backdrop', String(index)) } catch {}
-    const { file, title, credit } = PICTURES[index]
+    const scene = !only && document.documentElement.dataset.scene
+    if (!scene) index = only ? PICTURES.findIndex(p => p.file === only) : (index + 1) % PICTURES.length
+    if (!only && !scene) try { localStorage.setItem('leech.backdrop', String(index)) } catch {}
+    const drawn = scene && scenePicture(scene)
+    const { file, title, credit } = drawn ? { title: drawn.title, credit: 'Leech' } : PICTURES[index]
     caption.textContent = `${title} · ${credit}`
     picture = new Image()
     picture.onload = () => {
@@ -57,7 +62,7 @@ export function createBackdrop (stage, only = null) {
       void canvas.offsetWidth
       canvas.classList.add('arriving')
     }
-    picture.src = `backdrops/${file}`
+    picture.src = drawn ? drawn.url : `backdrops/${file}`
   }
 
   let pending = 0

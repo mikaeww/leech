@@ -72,8 +72,39 @@ async function presets ({ c, shot }) {
   }
 }
 
+// A scene (ADR 0018): its woods sit behind the sidebar without taking clicks, the new tab shows its picture, and
+// None on the Colours page takes it all away again.
+const sceneRun = (name, caption) => async ({ c, shot }) => {
+  const scene = () => c.js('const s = document.querySelector("#side > .scene"); return s && { name: s.dataset.scene, trees: s.querySelectorAll(".forest path").length, z: getComputedStyle(s).zIndex, events: getComputedStyle(s).pointerEvents }')
+  const seen = await scene()
+  assert.ok(seen && seen.name === name && seen.trees >= 4 && seen.z === '-1' && seen.events === 'none', `the forest is drawn behind the sidebar (${JSON.stringify(seen)})`)
+  const slides = 'return [...document.querySelectorAll("#side > .scene :is(.fall, .rise)")].map(l => getComputedStyle(l).transform)'
+  const before = await c.js(slides)
+  await sleep(300)
+  const after = await c.js(slides)
+  assert.ok(before.every((t, i) => t !== after[i]), `every sliding layer moves (${before} then ${after})`)
+  const row = await c.js('const r = document.querySelector("#side .rows .row").getBoundingClientRect(); const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return !!hit.closest(".row")')
+  assert.ok(row, 'a tab row still takes the pointer over the scene')
+  await shot?.('side')
+  await c.js('const { actions } = await import("./keys.js"); actions["new-tab"]()')
+  await waitFor(c, `return document.querySelector("#stage.blank .backdrop-credit")?.textContent.startsWith(${JSON.stringify(caption)})`, 'the scene\'s picture on the new tab')
+  await sleep(500)
+  await shot?.('blank-tab')
+  await c.js(`const { actions } = await import('./keys.js'); actions.settings()
+    await new Promise(r => setTimeout(r, 400)); [...document.querySelectorAll('.rail-row')].find(b => b.textContent === 'Colours').click()`)
+  await sleep(400)
+  await shot?.('settings')
+  await c.js('[...document.querySelectorAll("#panel .line")].find(l => l.textContent.startsWith("Scene")).querySelector(".segmented button").click()')
+  await sleep(300)
+  assert.equal(await scene(), null, 'None takes the scene away')
+}
+
 export const paintScenarios = {
   'paint-presets': { chromium: true, seed: { look: 'dark' }, run: presets },
+  camp: { chromium: true, seed: { look: 'dark', settings: { paint: PRESETS.find(([name]) => name === 'Camp')[1] } }, run: sceneRun('camp', 'Camp') },
+  'camp-light': { chromium: true, seed: { look: 'light', settings: { paint: { scene: 'camp' } } }, run: sceneRun('camp', 'Camp') },
+  cabin: { chromium: true, seed: { look: 'dark', settings: { paint: PRESETS.find(([name]) => name === 'Cabin')[1] } }, run: sceneRun('cabin', 'Cabin') },
+  'cabin-light': { chromium: true, seed: { look: 'light', settings: { paint: { scene: 'cabin' } } }, run: sceneRun('cabin', 'Cabin') },
   paint: {
     chromium: true,
     seed: { settings: { paint: { window: { kind: 'gradient', colours: ['#0b2a6f', '#6d4cf5'], shape: 'linear', angle: 160 }, accent: '#d4512a' } } },
