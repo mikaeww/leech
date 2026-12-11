@@ -50,7 +50,8 @@ export function declarations (text) {
 
 export function inspect (dir) {
   const problems = []
-  for (const name of fs.readdirSync(dir).filter(n => n.endsWith('.css') && n !== TOKEN_FILE)) {
+  // Stylesheets in folders below count too (styles/scenes); only the top-level tokens.css holds raw values.
+  for (const name of fs.readdirSync(dir, { recursive: true }).filter(n => n.endsWith('.css') && n !== TOKEN_FILE)) {
     const text = fs.readFileSync(path.join(dir, name), 'utf8')
     for (const d of declarations(text)) {
       const wrong = !d.marked && judge(d.property, d.value)
@@ -64,6 +65,6 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const dir = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../ui/styles')
   const problems = inspect(dir)
   for (const p of problems) console.error(`tokens: ${p}`)
-  console.log(`tokens: ${fs.readdirSync(dir).filter(n => n.endsWith('.css')).length - 1} stylesheets checked against ${TOKEN_FILE}`)
+  console.log(`tokens: ${fs.readdirSync(dir, { recursive: true }).filter(n => n.endsWith('.css')).length - 1} stylesheets checked against ${TOKEN_FILE}`)
   process.exitCode = problems.length ? 1 : 0
 }

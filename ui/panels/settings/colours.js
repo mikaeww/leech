@@ -71,6 +71,9 @@ function windowLines (w) {
     line('Dither', 'The gradient in coarse dots, like the new tab’s picture', toggle(w.dither, v => setPaint({ window: { dither: v } })))]
 }
 
+const sceneLine = scene => line('Scene', 'Woods along the sidebar, and their picture on a new tab: a campfire at night, or a cabin in the rain',
+  segmented([['none', 'None'], ['camp', 'Camp'], ['cabin', 'Cabin']], scene || 'none', v => setPaint({ scene: v === 'none' ? null : v })))
+
 // A colour that can be off (the look's own) or the owner's.
 function optional (key, title, detail, label) {
   const value = paintOf()[key]
@@ -103,7 +106,7 @@ export function colours () {
         segmented([['light', 'Light'], ['dark', 'Dark'], ['system', 'System']], prefs.look, v => { setPref('look', v); ctx.setLook(v) })),
       line('Presets', 'Starting points; every colour below can be changed after', null),
       presets()),
-    group('Window', ...windowLines(p.window)),
+    group('Window', ...windowLines(p.window), sceneLine(p.scene)),
     group('Accent', ...optional('accent', 'Own accent', 'The step on a rail, the one filled button, a switch that’s on, the chosen suggestion', 'Accent colour')),
     group('New tab', ...optional('sheet', 'Own background', 'The sheet the picture sits on; without one, a painted window’s colours', 'Background colour'), ...dotLines(p)),
     card(line('Start over', 'Leech’s own greys, everywhere', action('Reset', () => { setPaint(null); refill() })))

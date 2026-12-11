@@ -20,6 +20,14 @@
   /* the island's hull (ADR 0017): black in both looks, part of the display rather than the chrome */
   --island: #000000;
   --scrim: rgb(0 0 0 / 0.1);
+  /* the camp scene's trees (ADR 0018): shade laid over the window, so they follow whatever colour it is */
+  --tree-far: rgb(0 0 0 / 0.05);
+  --tree-mid: rgb(0 0 0 / 0.09);
+  --tree-near: rgb(0 0 0 / 0.15);
+  /* the cabin scene's fog: the window lifted towards white */
+  --mist: rgb(255 255 255 / 0.45);
+  /* the cabin scene's rain streaks */
+  --rain: rgb(40 50 45 / 0.24);
 }
 
 :root {
@@ -50,6 +58,18 @@
     radial-gradient(26% 40% at 40% 96%, rgb(34 190 238 / 0.22), transparent 70%);
   --brand-dots: #045af2;
   --brand-dots-2: #22b8e8;
+  /* the camp scene's fire and what it lights, the same in both looks: fire is fire (ADR 0018) */
+  --fire: #ff8a2b;
+  --fire-core: #ffd36e;
+  --fire-glow: rgb(255 128 32 / 0.34);
+  --fire-lit: rgb(255 138 43 / 0.3);
+  --firefly: #e6ff8f;
+  /* the cabin scene's house, taken from the owner's wallpaper: dark larch, a slate roof, warm windows */
+  --wood: #4a3326;
+  --balcony: #8a5a2e;
+  --roof: #45484a;
+  --lamp: #ffc36a;
+  --smoke: rgb(205 210 205 / 0.22);
 
   --font-ui: "Inter Variable", Inter, system-ui, sans-serif;
   --font-mono: ui-monospace, monospace;
@@ -99,6 +119,11 @@
   --chip-on-fg: #171717;
   --dots: #464646;
   --scrim: rgb(0 0 0 / 0.35);
+  --tree-far: rgb(0 0 0 / 0.2);
+  --tree-mid: rgb(0 0 0 / 0.32);
+  --tree-near: rgb(0 0 0 / 0.5);
+  --mist: rgb(190 200 194 / 0.1);
+  --rain: rgb(200 212 206 / 0.26);
 }
 
 :root.dark {

@@ -1,0 +1,54 @@
+/* The scenes (ADR 0018, ui/paint/scenes): drawn behind everything in the sidebar, never in the way. Each scene's
+   own colours are tokens (tokens.css, --p1 to --p6 per scene); what moves either repaints in steps, a few times a
+   second, or is a layer of its own that only slides (.fall, .rise, .swim), which costs no repaint at all. */
+#side > .scene { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.scene svg { position: absolute; left: 0; width: 100%; height: auto; display: block; }
+.scene .sky { top: 0; }
+.scene .forest { bottom: 0; }
+.scene .star, .scene .moon { fill: var(--fg); }
+.scene .moon { opacity: 0.5; }
+.scene .far { fill: var(--tree-far); }
+.scene .mid { fill: var(--tree-mid); }
+.scene :is(.near, .tent, .logs) { fill: var(--tree-near); }
+.scene .tent-door { fill: var(--tree-near); }
+.scene .tent-lit { fill: var(--fire-lit); }
+.scene .glow-in { stop-color: var(--fire-glow); }
+.scene .glow-out { stop-color: var(--fire-glow); stop-opacity: 0; }
+.scene .flame-outer { fill: var(--fire); }
+.scene .flame-core { fill: var(--fire-core); }
+.scene .firefly { fill: var(--firefly); opacity: 0; }
+/* Stars and fireflies need the dark: on a light window the scene is a day in the woods. */
+:root:not(.dark) #side:not(.ink-dark) .scene :is(.star, .moon, .firefly) { display: none; }
+/* Stepped, so the sidebar repaints a few times a second for the fire, not every frame. */
+.scene .flame { transform-box: fill-box; transform-origin: 50% 100%; animation: flicker 1.4s steps(7) infinite alternate; }
+.scene .glow { animation: smoulder 2.6s steps(6) infinite alternate; }
+.scene .firefly { animation: firefly 4.2s steps(5) infinite; }
+.scene .firefly:nth-of-type(2n) { animation-duration: 5.3s; animation-delay: -1.7s; }
+.scene .firefly:nth-of-type(3n) { animation-duration: 6.1s; animation-delay: -3.1s; }
+@keyframes flicker { 0% { transform: scale(0.92, 0.9) skewX(-3deg); } 45% { transform: scale(1.04, 1.08) skewX(2deg); } 100% { transform: scale(0.98, 1.02) skewX(-1deg); } }
+@keyframes smoulder { from { opacity: 0.75; } to { opacity: 1; } }
+@keyframes firefly { 0%, 55%, 100% { opacity: 0; } 70%, 82% { opacity: 1; } }
+.scene .mist-in { stop-color: var(--mist); }
+.scene .mist-out { stop-color: var(--mist); stop-opacity: 0; }
+.scene .roof { fill: var(--roof); }
+.scene .wood { fill: var(--wood); }
+.scene .balcony { fill: var(--balcony); }
+.scene .lit { fill: var(--lamp); }
+.scene .smoke { fill: var(--smoke); transform-box: fill-box; transform-origin: 50% 100%; animation: smoke 3.6s steps(9) infinite; }
+.scene .smoke:nth-of-type(2n) { animation-delay: -1.2s; }
+.scene .smoke:nth-of-type(3n) { animation-delay: -2.4s; }
+@keyframes smoke { from { opacity: 0.9; transform: translate(0, 0) scale(0.8); } to { opacity: 0; transform: translate(6px, -18px) scale(1.6); } }
+
+/* A sliding layer (draw.js particles): its pattern twice over, slid by one period on the compositor. */
+.scene :is(.fall, .rise) { top: 0; will-change: transform; }
+.scene .fall { animation: fall var(--fall-time, 12s) linear infinite; }
+.scene .rise { animation: rise var(--rise-time, 16s) linear infinite; }
+@keyframes fall { from { transform: translateY(-50%); } to { transform: translateY(0); } }
+@keyframes rise { from { transform: translateY(0); } to { transform: translateY(-50%); } }
+.scene .rain { --fall-time: 1.6s; }
+.scene .drop { stroke: var(--rain); stroke-width: 0.6; stroke-linecap: round; }
+
+@media (prefers-reduced-motion: reduce) {
+  .scene :is(.flame, .glow, .firefly, .smoke, .fall, .rise) { animation: none; }
+  .scene .firefly { opacity: 0.8; }
+}

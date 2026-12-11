@@ -2,6 +2,7 @@
 // paints the ink that reads there. Nothing set leaves every stock token alone.
 import { prefs, setPref } from '../state.js'
 import { contrast, inkFor, normalHex } from './colour.js'
+import { SCENES, showScene } from './scenes/index.js'
 import { curveStops } from './curve.js'
 import { dotPixels, smoothPixels } from './raster.js'
 
@@ -10,7 +11,7 @@ const WINDOW_PARTS = ['#side', '#strip', '#bar']
 export const DOT_SIZES = [2, 3, 5]
 const STOCK = {
   window: { kind: 'grey', colours: ['#0b2a6f', '#045af2', '#6544ee'], shape: 'linear', angle: 160, dither: false },
-  accent: null, sheet: null, dots: null, dot: 3
+  accent: null, sheet: null, dots: null, dot: 3, scene: null
 }
 
 // settings.json may have been edited by hand: every colour is checked, anything else falls back to stock.
@@ -34,7 +35,8 @@ export function paintOf (saved = prefs.paint) {
     accent: normalHex(p.accent),
     sheet: normalHex(p.sheet),
     dots: p.dots ? hexes(p.dots, null)?.slice(0, 2) ?? null : null,
-    dot: DOT_SIZES.includes(p.dot) ? p.dot : STOCK.dot
+    dot: DOT_SIZES.includes(p.dot) ? p.dot : STOCK.dot,
+    scene: Object.hasOwn(SCENES, p.scene) ? p.scene : STOCK.scene
   }
 }
 
@@ -87,6 +89,10 @@ export function applyPaint () {
   set('--dots-a', p.dots?.[0])
   set('--dots-b', p.dots?.[1] || p.dots?.[0])
   set('--dot-size', p.dot === STOCK.dot ? null : String(p.dot))
+
+  if (p.scene) root.dataset.scene = p.scene
+  else delete root.dataset.scene
+  showScene(p.scene)
 }
 
 function gradient (w, stops) {
