@@ -156,3 +156,13 @@
 :root.sheeted #stage { --page: var(--sheet); }
 :root.painted:not(.sheeted) #stage.blank { --dots-clear: 1; }
 :root.dotted #stage { --dots: var(--dots-a); --dots-2: var(--dots-b); }
+
+/* The colours of the scenes beyond the woods (ADR 0018), --p1 to --p6 each, the same in both looks: a sunset is a
+   sunset. ui/paint/scenes says which part wears which. */
+.scene[data-scene="winter"] { --p1: #eef5ff; --p2: #5dffb0; --p3: #9d7bff; --p4: #1a1f2b; --p5: #ff5d5d; --p6: #ff9a3c; }
+.scene[data-scene="sakura"] { --p1: #fff1e0; --p2: #ffb7cf; --p3: #ff7aa8; --p4: #e2453c; --p5: #2a1820; --p6: #f3e9f0; }
+.scene[data-scene="beach"] { --p1: #ffe08a; --p2: #ff7a4f; --p3: #2c1d4a; --p4: #5a3346; --p5: #ffb27a; --p6: #140c1c; }
+.scene[data-scene="underwater"] { --p1: #bff6ff; --p2: #1f7a5a; --p3: #ff7a6b; --p4: #ffb35c; --p5: #ffd166; --p6: #4f4a3a; }
+.scene[data-scene="space"] { --p1: #e3a56b; --p2: #b86a4a; --p3: #f3d9a8; --p4: #7b4dff; --p5: #ff5fa2; --p6: #8e8fa3; }
+.scene[data-scene="city"] { --p1: #ffd479; --p2: #4fe3ff; --p3: #ff4fd8; --p4: #ff3b3b; --p5: #0b0a18; --p6: #ff4fd8; }
+.scene[data-scene="synthwave"] { --p1: #ffd319; --p2: #ff2975; --p3: #c94bff; --p4: #2de2e6; --p5: #170a33; --p6: #ff71ce; }

@@ -52,3 +52,40 @@
   .scene :is(.flame, .glow, .firefly, .smoke, .fall, .rise) { animation: none; }
   .scene .firefly { opacity: 0.8; }
 }
+
+/* ---- the seven scenes beyond the woods: colour slots and the moves they share ---- */
+
+.scene .p1 { fill: var(--p1); stop-color: var(--p1); }
+.scene .p2 { fill: var(--p2); stop-color: var(--p2); }
+.scene .p3 { fill: var(--p3); stop-color: var(--p3); }
+.scene .p4 { fill: var(--p4); stop-color: var(--p4); }
+.scene .p5 { fill: var(--p5); stop-color: var(--p5); }
+.scene .p6 { fill: var(--p6); stop-color: var(--p6); }
+.scene .l1 { fill: none; stroke: var(--p1); }
+.scene .l2 { fill: none; stroke: var(--p2); }
+.scene .l3 { fill: none; stroke: var(--p3); }
+.scene .l4 { fill: none; stroke: var(--p4); }
+.scene .l5 { fill: none; stroke: var(--p5); }
+.scene .l6 { fill: none; stroke: var(--p6); }
+.scene .base { bottom: 0; }
+.scene .top { top: 0; }
+.scene .swim { bottom: 0; width: 200%; will-change: transform; animation: swim var(--swim-time, 40s) linear infinite; }
+@keyframes swim { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.scene .twinkle { animation: twinkle 3.2s steps(4) infinite alternate; }
+.scene .twinkle:nth-of-type(3n) { animation-delay: -1.1s; animation-duration: 4.1s; }
+.scene .twinkle:nth-of-type(5n) { animation-delay: -2.3s; animation-duration: 2.7s; }
+@keyframes twinkle { from { opacity: 0.15; } to { opacity: 1; } }
+/* Animations set opacity outright, so a faint shape that shimmers or twinkles carries its strength on a group around it. */
+.scene .shimmer { animation: shimmer 2.4s steps(5) infinite alternate; }
+.scene .shimmer:nth-of-type(2n) { animation-delay: -1.2s; }
+@keyframes shimmer { from { opacity: 0.35; } to { opacity: 1; } }
+.scene .blink { animation: blink 1.8s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0.15; } }
+.scene .sway { transform-box: fill-box; transform-origin: 50% 100%; animation: sway 3.6s steps(6) infinite alternate; }
+.scene .sway:nth-of-type(2n) { animation-delay: -1.8s; }
+@keyframes sway { from { transform: skewX(-5deg); } to { transform: skewX(5deg); } }
+.scene .snow { --fall-time: 16s; }
+.scene .petals { --fall-time: 22s; }
+@media (prefers-reduced-motion: reduce) {
+  .scene :is(.swim, .twinkle, .shimmer, .blink, .sway) { animation: none; }
+}
