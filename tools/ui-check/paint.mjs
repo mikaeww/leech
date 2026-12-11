@@ -4,6 +4,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { contrast } from '../../ui/paint/colour.js'
 import { PRESETS } from '../../ui/paint/presets.js'
+import { SCENES } from '../../ui/paint/scenes/index.js'
 import { sleep } from './cdp.mjs'
 import { waitFor } from './pages.mjs'
 
@@ -93,13 +94,37 @@ const sceneRun = (name, caption) => async ({ c, shot }) => {
   await c.js(`const { actions } = await import('./keys.js'); actions.settings()
     await new Promise(r => setTimeout(r, 400)); [...document.querySelectorAll('.rail-row')].find(b => b.textContent === 'Colours').click()`)
   await sleep(400)
+  await c.js('[...document.querySelectorAll("#panel .line")].find(l => l.textContent.startsWith("Scene"))?.scrollIntoView()')
+  await sleep(200)
   await shot?.('settings')
-  await c.js('[...document.querySelectorAll("#panel .line")].find(l => l.textContent.startsWith("Scene")).querySelector(".segmented button").click()')
+  await c.js('[...document.querySelectorAll("#panel .preset")].find(b => b.textContent === "None").click()')
   await sleep(300)
   assert.equal(await scene(), null, 'None takes the scene away')
 }
 
+// Every scene's preset in turn: its scene is drawn behind the sidebar, what slides there moves, and a new tab
+// shows its picture under its caption.
+async function allScenes ({ c, shot }) {
+  for (const [, paint] of PRESETS.filter(([, p]) => p?.scene)) {
+    await c.js(`const { setPref } = await import('./state.js'); const { applyPaint } = await import('./paint/apply.js'); setPref('paint', ${JSON.stringify(paint)}); applyPaint()`)
+    await sleep(300)
+    const drawn = await c.js('const s = document.querySelector("#side > .scene"); return s && [s.dataset.scene, s.querySelectorAll("path, circle, rect, ellipse").length]')
+    assert.ok(drawn?.[0] === paint.scene && drawn[1] > 20, `${paint.scene} is drawn behind the sidebar (${drawn})`)
+    const slides = 'return [...document.querySelectorAll("#side > .scene :is(.fall, .rise, .swim)")].map(l => getComputedStyle(l).transform)'
+    const before = await c.js(slides)
+    await sleep(300)
+    const after = await c.js(slides)
+    assert.ok(before.every((t, i) => t !== after[i]), `${paint.scene}: every sliding layer moves`)
+    await c.js('const { actions } = await import("./keys.js"); actions["new-tab"]()')
+    await waitFor(c, `return document.querySelector("#stage.blank .backdrop-credit")?.textContent.startsWith(${JSON.stringify(SCENES[paint.scene].title)})`, `${paint.scene}'s picture on a new tab`)
+    await sleep(500)
+    await c.js('document.activeElement?.blur()')
+    await shot?.(paint.scene)
+  }
+}
+
 export const paintScenarios = {
+  scenes: { chromium: true, seed: { look: 'dark' }, run: allScenes },
   'paint-presets': { chromium: true, seed: { look: 'dark' }, run: presets },
   camp: { chromium: true, seed: { look: 'dark', settings: { paint: PRESETS.find(([name]) => name === 'Camp')[1] } }, run: sceneRun('camp', 'Camp') },
   'camp-light': { chromium: true, seed: { look: 'light', settings: { paint: { scene: 'camp' } } }, run: sceneRun('camp', 'Camp') },

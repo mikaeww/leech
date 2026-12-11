@@ -5,6 +5,7 @@ import { action, segmented, toggle } from '../../look/controls.js'
 import { applyPaint, DOT_SIZES, paintOf, previewOf, setPaint } from '../../paint/apply.js'
 import { swatch } from '../../paint/picker.js'
 import { PRESETS } from '../../paint/presets.js'
+import { SCENES, scenePicture } from '../../paint/scenes/index.js'
 import { prefs, setPref } from '../../state.js'
 import { ctx } from '../index.js'
 import { caption, card, line, quick } from '../pieces.js'
@@ -71,8 +72,19 @@ function windowLines (w) {
     line('Dither', 'The gradient in coarse dots, like the new tab’s picture', toggle(w.dither, v => setPaint({ window: { dither: v } })))]
 }
 
-const sceneLine = scene => line('Scene', 'Woods along the sidebar, and their picture on a new tab: a campfire at night, or a cabin in the rain',
-  segmented([['none', 'None'], ['camp', 'Camp'], ['cabin', 'Cabin']], scene || 'none', v => setPaint({ scene: v === 'none' ? null : v })))
+// The scenes as the presets are shown: a chip each, with the scene's new tab picture on it.
+function scenes (now) {
+  const row = h('div', 'presets')
+  for (const name of [null, ...Object.keys(SCENES)]) {
+    const b = h('button', 'preset' + (name === now ? ' on' : ''), `<span class="preset-chip"></span><span>${esc(name ? SCENES[name].name : 'None')}</span>`)
+    b.querySelector('.preset-chip').style.setProperty('--swatch', name ? `url("${scenePicture(name).url}") center / cover` : 'linear-gradient(var(--bg), var(--bg))')
+    b.addEventListener('click', () => reshape({ scene: name }))
+    row.append(b)
+  }
+  return row
+}
+
+const sceneLines = scene => [line('Scene', 'A world along the sidebar, and its picture on a new tab', null), scenes(scene)]
 
 // A colour that can be off (the look's own) or the owner's.
 function optional (key, title, detail, label) {
@@ -106,7 +118,7 @@ export function colours () {
         segmented([['light', 'Light'], ['dark', 'Dark'], ['system', 'System']], prefs.look, v => { setPref('look', v); ctx.setLook(v) })),
       line('Presets', 'Starting points; every colour below can be changed after', null),
       presets()),
-    group('Window', ...windowLines(p.window), sceneLine(p.scene)),
+    group('Window', ...windowLines(p.window), ...sceneLines(p.scene)),
     group('Accent', ...optional('accent', 'Own accent', 'The step on a rail, the one filled button, a switch that’s on, the chosen suggestion', 'Accent colour')),
     group('New tab', ...optional('sheet', 'Own background', 'The sheet the picture sits on; without one, a painted window’s colours', 'Background colour'), ...dotLines(p)),
     card(line('Start over', 'Leech’s own greys, everywhere', action('Reset', () => { setPaint(null); refill() })))

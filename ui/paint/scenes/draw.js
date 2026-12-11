@@ -67,3 +67,21 @@ export function particles (rnd, cls, count, one) {
   const drawn = [0, period].map(dy => items.map(([x, y]) => one(n(x), n(y + dy))).join('')).join('')
   return `<svg class="${cls}" viewBox="0 0 240 ${period * 2}" aria-hidden="true">${drawn}</svg>`
 }
+
+/** `count` stars over a 240-wide sky `h` tall; every `twinkling`th one blinks. */
+export function stars (rnd, count, h, twinkling = 4) {
+  return Array.from({ length: count }, (_, i) => `<circle class="star${i % twinkling ? '' : ' twinkle'}" cx="${n(rnd() * 240)}" cy="${n(rnd() * h)}" r="${n(0.4 + rnd() * 0.9)}" opacity="${n(0.25 + rnd() * 0.6)}"/>`).join('')
+}
+
+/** A layer twice the sidebar's width that slides left by half (scenes.css .swim): `count` things drawn by
+ * `one(x, y)` between heights `top` and `bottom` of the 520-tall ground, each drawn again one width on. */
+export function swimmers (rnd, count, top, bottom, one) {
+  const items = Array.from({ length: count }, () => [rnd() * 240, top + rnd() * (bottom - top)])
+  const drawn = [0, 240].map(dx => items.map(([x, y]) => one(n(x + dx), n(y))).join('')).join('')
+  return `<svg class="swim" viewBox="0 0 480 520" aria-hidden="true">${drawn}</svg>`
+}
+
+/** A vertical gradient whose stops take scene colours by class (scenes.css .p1 to .p6). */
+export function fade (id, from, to) {
+  return `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="${from}"/><stop offset="1" class="${to}"/></linearGradient>`
+}

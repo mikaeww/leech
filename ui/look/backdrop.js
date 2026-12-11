@@ -17,6 +17,27 @@ export const BAYER = [0, 32, 8, 40, 2, 34, 10, 42, 48, 16, 56, 24, 50, 18, 58, 2
 // dither, fine enough to stay a picture.
 const DOT = 3
 
+// The fade-in again from the start, for each new picture.
+function arrive (canvas) {
+  canvas.classList.remove('arriving')
+  void canvas.offsetWidth
+  canvas.classList.add('arriving')
+}
+
+const sceneOn = only => (!only && document.documentElement.dataset.scene) || null
+
+// What shows next: the scene's own picture while one is on, else the next photo (or always `only`).
+function upNext (only, index) {
+  const scene = sceneOn(only)
+  if (scene) {
+    const { url, title } = scenePicture(scene)
+    return { scene, index, src: url, caption: `${title} · Leech` }
+  }
+  const at = only ? PICTURES.findIndex(p => p.file === only) : (index + 1) % PICTURES.length
+  const { file, title, credit } = PICTURES[at]
+  return { scene, index: at, src: `backdrops/${file}`, caption: `${title} · ${credit}` }
+}
+
 /** The picture for `stage`: a new one each time it shows, or always the one in `only` (a file of PICTURES). */
 export function createBackdrop (stage, only = null) {
   const canvas = document.createElement('canvas')
@@ -48,26 +69,23 @@ export function createBackdrop (stage, only = null) {
     ctx.putImageData(image, 0, 0)
   }
 
+  let showing = null
   function next () {
-    const scene = !only && document.documentElement.dataset.scene
-    if (!scene) index = only ? PICTURES.findIndex(p => p.file === only) : (index + 1) % PICTURES.length
-    if (!only && !scene) try { localStorage.setItem('leech.backdrop', String(index)) } catch {}
-    const drawn = scene && scenePicture(scene)
-    const { file, title, credit } = drawn ? { title: drawn.title, credit: 'Leech' } : PICTURES[index]
-    caption.textContent = `${title} · ${credit}`
+    const up = upNext(only, index)
+    showing = up.scene
+    index = up.index
+    if (!only && !up.scene) try { localStorage.setItem('leech.backdrop', String(index)) } catch {}
+    caption.textContent = up.caption
     picture = new Image()
-    picture.onload = () => {
-      draw()
-      canvas.classList.remove('arriving')
-      void canvas.offsetWidth
-      canvas.classList.add('arriving')
-    }
-    picture.src = drawn ? drawn.url : `backdrops/${file}`
+    picture.onload = () => { draw(); arrive(canvas) }
+    picture.src = up.src
   }
 
   let pending = 0
   new ResizeObserver(() => { cancelAnimationFrame(pending); pending = requestAnimationFrame(draw) }).observe(stage)
-  new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'style'] })
+  // A scene switched on or off while the picture is up brings its own picture at once, not with the next blank tab.
+  new MutationObserver(() => shown && sceneOn(only) !== showing ? next() : draw())
+    .observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'style', 'data-scene'] })
 
   // A new picture for each blank tab that comes up, not on every render while it stays up.
   let tab = null

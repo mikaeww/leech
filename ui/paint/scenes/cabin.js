@@ -56,4 +56,4 @@ function picture () {
   return svgImage(W, H, body)
 }
 
-export const cabin = { title: 'Cabin in the rain', side, picture }
+export const cabin = { name: 'Cabin', title: 'Cabin in the rain', side, picture }
