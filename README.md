@@ -39,8 +39,8 @@ A row of tabs across the top or down the left, and the page. No toolbar, no star
 From a release, for your user (the launcher finds the browser beside itself, so any prefix works):
 
 ```sh
-curl -LO https://github.com/mikaeww/leech/releases/download/v0.3.0/leech-0.3.0-linux-x86_64.tar.gz
-tar -xzf leech-0.3.0-linux-x86_64.tar.gz -C ~/.local --strip-components=1
+curl -LO https://github.com/mikaeww/leech/releases/download/v0.4.0/leech-0.4.0-linux-x86_64.tar.gz
+tar -xzf leech-0.4.0-linux-x86_64.tar.gz -C ~/.local --strip-components=1
 leech
 ```
 
