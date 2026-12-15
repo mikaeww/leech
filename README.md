@@ -48,6 +48,19 @@ Release builds carry no Google API keys: Safe Browsing lists, sync and network g
 Translate may not work. Google sites and sign-ins work. Widevine (DRM video) arrives through Chromium's component
 updater a minute after the first start and works from the next start on.
 
+To update a release install, quit every Leech window (Ctrl+Q), then replace the old copy with the new release.
+Your tabs, settings, passwords and history live in `~/.local/share/leech` and stay as they are:
+
+```sh
+curl -LO https://github.com/mikaeww/leech/releases/download/v0.4.0/leech-0.4.0-linux-x86_64.tar.gz
+rm -rf ~/.local/lib/leech
+tar -xzf leech-0.4.0-linux-x86_64.tar.gz -C ~/.local --strip-components=1
+leech
+```
+
+Removing `~/.local/lib/leech` first keeps files the new version dropped from lingering. For a later release, put
+its version in place of `0.4.0`; the [releases page](https://github.com/mikaeww/leech/releases) lists them.
+
 From your own build: build Chromium first (see [Building](#building)), then install the launcher, the desktop
 entry and the icon for your user:
 
