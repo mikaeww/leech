@@ -1,9 +1,9 @@
-// ESLint for the whole repo: the style, and the size limits from docs/conventions.md.
+// ESLint for the whole repo: the style and the size limits.
 import js from '@eslint/js'
 import stylistic from '@stylistic/eslint-plugin'
 import globals from 'globals'
 
-// The limits from docs/conventions.md; the structure check covers what ESLint can't see.
+// The size limits; the structure check covers what ESLint can't see.
 const limits = {
   'max-lines': ['error', { max: 500 }],
   'max-lines-per-function': ['error', { max: 60 }],

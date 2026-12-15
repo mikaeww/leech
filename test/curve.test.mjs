@@ -1,4 +1,4 @@
-// The path a painted gradient takes through its stops (docs/verification/paint.md, claims 6 and 9).
+// The path a painted gradient takes through its stops.
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { fromOklab, hexToRgb, rgbToHex, toOklab } from '../ui/paint/colour.js'

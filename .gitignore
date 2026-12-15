@@ -1,2 +1,8 @@
 node_modules/
 /dist/
+
+# Working notes for agents and plans stay local, never pushed.
+/docs/
+/AGENTS.md
+/CLAUDE.md
+/PLAN.md

@@ -1,4 +1,4 @@
-# The build that ships: one static binary, see docs/plans/2026-10-01-release.md.
+# The build that ships: one static binary, staged by tools/stage.mjs.
 is_debug = false
 dcheck_always_on = false
 is_component_build = false

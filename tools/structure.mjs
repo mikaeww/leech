@@ -1,4 +1,4 @@
-// The structure check from docs/conventions.md: what ESLint can't see across files and languages.
+// The structure check: what ESLint can't see across files and languages.
 import fs from 'node:fs'
 import path from 'node:path'
 

@@ -1,4 +1,4 @@
-// UI check scenarios for the owner's colours (ADR 0008, docs/verification/paint.md claim 5). Both shells.
+// UI check scenarios for the owner's colours (ADR 0008). Both shells.
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'

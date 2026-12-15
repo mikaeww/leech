@@ -1,4 +1,4 @@
-// The colour arithmetic behind the paint setting (docs/verification/paint.md, claims 1–3, 7, 8, 10).
+// The colour arithmetic behind the paint setting.
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { contrast, hexToHsv, hsvToHex, inkFor, lightOf, luminance, normalHex, rgbToHex } from '../ui/paint/colour.js'

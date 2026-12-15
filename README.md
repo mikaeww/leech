@@ -6,7 +6,6 @@ A small, fast, quiet web browser for Linux, on its own Chromium build.
 
 A row of tabs across the top or down the left, and the page. No toolbar, no start page, no account.
 
-[Roadmap](docs/roadmap.md) · [Documents](docs/README.md) ·
 [Report an issue](https://github.com/mikaeww/leech/issues)
 
 > [!WARNING]
@@ -116,9 +115,6 @@ npm install
 npm start          # the UI in the Electron shell
 npm run check      # lint, structure check, unit tests: must pass before a commit
 ```
-
-How the code is laid out and the rules it follows: [docs/](docs/README.md), starting with
-[conventions](docs/conventions.md) and the [architecture overview](docs/architecture/overview.md).
 
 ## License
 
